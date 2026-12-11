@@ -1,0 +1,10 @@
+{
+  "name": "kestrel-action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub Action: run Kestrel's exploit search on the Solidity contracts changed in a pull request.",
+  "type": "module",
+  "dependencies": {
+    "@enclaus/scan": "^0.1.0"
+  }
+}

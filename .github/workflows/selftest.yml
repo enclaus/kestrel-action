@@ -1,0 +1,16 @@
+# Self-test: run this action on its own vulnerable fixtures when a PR changes them.
+# Opening a PR that touches test-contracts/ should report "exploit found" on Vault.sol.
+name: Self-test
+on:
+  pull_request:
+    paths: ["test-contracts/**/*.sol"]
+permissions:
+  contents: read
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./

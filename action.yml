@@ -1,0 +1,40 @@
+name: "Kestrel exploit check"
+description: "Run Kestrel's exploit search on the Solidity contracts changed in a pull request. Findings are proven by a working exploit, and your code never leaves your CI runner."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  show-exploit:
+    description: "Include the exploit source in the check summary. Private repos only, since CI logs can be public."
+    required: false
+    default: "false"
+  fail-on-find:
+    description: "Fail the check (non-zero exit) when an exploit is found. Default: advisory, does not block the PR."
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Install Foundry
+      uses: foundry-rs/foundry-toolchain@v1
+    - name: Install Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+    - name: Install the scanner
+      shell: bash
+      run: npm --prefix "$GITHUB_ACTION_PATH" ci
+    - name: Collect changed Solidity files
+      shell: bash
+      run: |
+        git diff --name-only --diff-filter=d \
+          "${{ github.event.pull_request.base.sha }}" \
+          "${{ github.event.pull_request.head.sha }}" -- '*.sol' > "$RUNNER_TEMP/changed-sol.txt" || true
+        echo "Changed Solidity files:"; cat "$RUNNER_TEMP/changed-sol.txt" || true
+    - name: Run Kestrel
+      shell: bash
+      run: >
+        node "$GITHUB_ACTION_PATH/scan-pr.mjs"
+        --files-from "$RUNNER_TEMP/changed-sol.txt"
+        ${{ inputs.show-exploit == 'true' && '--show-exploit' || '' }}
+        ${{ inputs.fail-on-find == 'true' && '--fail-on-find' || '' }}
