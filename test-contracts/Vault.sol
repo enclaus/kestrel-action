@@ -21,3 +21,5 @@ contract Vault {
 
     receive() external payable {}
 }
+
+// self-test: trigger the action on this PR
